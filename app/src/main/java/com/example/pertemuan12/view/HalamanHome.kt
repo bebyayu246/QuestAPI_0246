@@ -1,6 +1,8 @@
+
 package com.example.pertemuan12.view
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,6 +47,7 @@ import com.example.pertemuan12.viewmodel.StatusUiSiswa
 fun HomeScreen(
     //edit 1.1 : tambahkan parameter navigateToItemEntry
     navigateToItemEntry: () -> Unit,
+    navigateToItemUpdate: (Int) -> Unit,
 
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = viewModel(factory = PenyediaViewModel.Factory)
@@ -81,8 +84,10 @@ fun HomeScreen(
             }
         }
     ) { innerPadding ->
+
         HomeBody(
             statusUiSiswa = viewModel.listSiswa,
+            onSiswaClick = navigateToItemUpdate,
             retryAction = viewModel::loadSiswa,
             modifier = modifier
                 .padding(innerPadding)
@@ -91,141 +96,3 @@ fun HomeScreen(
     }
 }
 
-@Composable
-fun HomeBody(
-    statusUiSiswa: StatusUiSiswa,
-    //edit 2.3 tambahkan parameter onSiswaClick
-
-    retryAction: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
-    ) {
-        when (statusUiSiswa) {
-            is StatusUiSiswa.Loading -> LoadingScreen()
-
-            //edit 2.4 : tambahkan event onSiswaClick
-            is StatusUiSiswa.Success -> DaftarSiswa(
-                itemSiswa = statusUiSiswa.siswa
-            )
-
-            is StatusUiSiswa.Error -> ErrorScreen(
-                retryAction,
-                modifier = modifier.fillMaxSize()
-            )
-        }
-    }
-}
-
-@Composable
-fun LoadingScreen(modifier: Modifier = Modifier) {
-    Image(
-        modifier = modifier.size(200.dp),
-        painter = painterResource(R.drawable.loading_img),
-        contentDescription = stringResource(R.string.loading)
-    )
-}
-
-@Composable
-fun ErrorScreen(
-    retryAction: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Image(
-            painter = painterResource(id = R.drawable.ic_connection_error),
-            contentDescription = null
-        )
-
-        Text(
-            text = stringResource(R.string.gagal),
-            modifier = Modifier.padding(16.dp)
-        )
-
-        Button(onClick = retryAction) {
-            Text(stringResource(R.string.retry))
-        }
-    }
-}
-
-@Composable
-fun DaftarSiswa(
-    itemSiswa: List<DataSiswa>,
-    //edit 2.1 : tambahkan parameter onSiswaClick
-
-    modifier: Modifier = Modifier
-) {
-    LazyColumn(modifier = Modifier) {
-        items(items = itemSiswa, key = { it.id }) {
-                person ->
-            ItemSiswa(
-                siswa = person,
-                modifier = Modifier
-                    .padding(
-                        dimensionResource(
-                            id = R.dimen.padding_small
-                        )
-                    )
-                //edit 2.2 jadikan itemSiswa menjadi clickable
-            )
-        }
-    }
-}
-
-@Composable
-fun ItemSiswa(
-    siswa: DataSiswa,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier,
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 2.dp
-        )
-    ) {
-        Column(
-            modifier = Modifier.padding(
-                dimensionResource(
-                    id = R.dimen.padding_large
-                )
-            ),
-            verticalArrangement = Arrangement.spacedBy(
-                dimensionResource(
-                    id = R.dimen.padding_small
-                )
-            )
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = siswa.nama,
-                    style = MaterialTheme.typography.titleLarge
-                )
-
-                Spacer(Modifier.weight(1f))
-
-                Icon(
-                    imageVector = Icons.Default.Phone,
-                    contentDescription = null
-                )
-
-                Text(
-                    text = siswa.telpon,
-                    style = MaterialTheme.typography.titleMedium
-                )
-            }
-
-            Text(
-                text = siswa.alamat,
-                style = MaterialTheme.typography.titleMedium
-            )
-        }
-    }
-}
