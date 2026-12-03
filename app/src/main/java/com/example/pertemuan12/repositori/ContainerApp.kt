@@ -1,9 +1,8 @@
-
 package com.example.pertemuan12.repositori
 
 import android.app.Application
 import com.example.pertemuan12.apiservice.ServiceApiSiswa
-import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -15,28 +14,36 @@ interface ContainerApp {
 }
 
 class DefaultContainerApp : ContainerApp {
-    private val baseurl = "http://10.0.2.2/umyTI/"
+    private val baseUrl = "http://10.0.2.2/tiumy/"
 
-    //
-    //    val logging = HttpLoggingInterceptor().apply {
-    //        level = HttpLoggingInterceptor.Level.BODY
-    //    }
-    //    val klien = OkHttpClient.Builder()
-    //        .addInterceptor(logging)
-    //        .build()
+    private val logging by lazy {
+        HttpLoggingInterceptor().apply {
+            level = HttpLoggingInterceptor.Level.BODY
+        }
+    }
 
-    private val retrofit: Retrofit = Retrofit.Builder()
-        .baseUrl(baseurl)
-        .addConverterFactory(
-            Json {
-                ignoreUnknownKeys = true
-                prettyPrint = true
-                isLenient = true
-            }.asConverterFactory("application/json".toMediaType())
-        )
-        //
-        //    .client(klien)
-        .build()
+    private val klien by lazy {
+        OkHttpClient.Builder()
+            .addInterceptor(logging)
+            .build()
+    }
+
+    private val json by lazy {
+        Json {
+            ignoreUnknownKeys = true
+            prettyPrint = true
+            isLenient = true
+            coerceInputValues = true
+        }
+    }
+
+    private val retrofit: Retrofit by lazy {
+        Retrofit.Builder()
+            .baseUrl(baseUrl)
+            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+            .client(klien)
+            .build()
+    }
 
     private val retrofitService: ServiceApiSiswa by lazy {
         retrofit.create(ServiceApiSiswa::class.java)
@@ -52,6 +59,6 @@ class AplikasiDataSiswa : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        this.container = DefaultContainerApp()
+        container = DefaultContainerApp()
     }
 }
